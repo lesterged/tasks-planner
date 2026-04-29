@@ -1,0 +1,1520 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Task Planner — Task & Weekly Planner</title>
+<link href="https://fonts.googleapis.com/css2?family=Fraunces:ital,wght@0,300;0,400;0,600;1,300&family=DM+Mono:wght@300;400;500&family=Instrument+Sans:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --cream: #f5f0e8;
+    --cream-dark: #ede7d9;
+    --cream-darker: #e0d8c8;
+    --ink: #1a1611;
+    --ink-mid: #4a3f30;
+    --ink-light: #8a7a65;
+    --accent: #c45c2e;
+    --accent-light: #e8845a;
+    --accent-dim: rgba(196,92,46,0.12);
+    --green: #3a7a5a;
+    --green-dim: rgba(58,122,90,0.12);
+    --blue: #2e5c9a;
+    --blue-dim: rgba(46,92,154,0.12);
+    --gold: #b8860b;
+    --gold-dim: rgba(184,134,11,0.12);
+    --red: #b53a2a;
+    --red-dim: rgba(181,58,42,0.12);
+    --border: rgba(26,22,17,0.12);
+    --shadow: 0 2px 12px rgba(26,22,17,0.08);
+    --shadow-lg: 0 8px 32px rgba(26,22,17,0.12);
+    --radius: 10px;
+    --radius-sm: 6px;
+    --font-display: 'Fraunces', Georgia, serif;
+    --font-body: 'Instrument Sans', sans-serif;
+    --font-mono: 'DM Mono', monospace;
+    --bg: var(--cream);
+    --surface: #ffffff;
+    --surface2: var(--cream-dark);
+    --text: var(--ink);
+    --text-mid: var(--ink-mid);
+    --text-light: var(--ink-light);
+    --nav-bg: #ffffff;
+  }
+  [data-theme="dark"] {
+    --cream: #1c1814;
+    --cream-dark: #24201a;
+    --cream-darker: #2e2920;
+    --ink: #f0e8d8;
+    --ink-mid: #c8b898;
+    --ink-light: #8a7a65;
+    --accent: #e8845a;
+    --accent-light: #f0a07a;
+    --accent-dim: rgba(232,132,90,0.15);
+    --border: rgba(240,232,216,0.1);
+    --bg: #1c1814;
+    --surface: #24201a;
+    --surface2: #2e2920;
+    --text: #f0e8d8;
+    --text-mid: #c8b898;
+    --text-light: #8a7a65;
+    --nav-bg: #24201a;
+    --shadow: 0 2px 12px rgba(0,0,0,0.3);
+    --shadow-lg: 0 8px 32px rgba(0,0,0,0.4);
+  }
+  *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+  html { font-size: 16px; }
+  body {
+    font-family: var(--font-body);
+    background: var(--bg);
+    color: var(--text);
+    min-height: 100vh;
+    transition: background 0.3s, color 0.3s;
+  }
+  /* LOCK SCREEN */
+  #lock-screen {
+    position: fixed; inset: 0; z-index: 1000;
+    background: var(--bg);
+    display: flex; align-items: center; justify-content: center;
+    flex-direction: column;
+    gap: 2rem;
+  }
+  .lock-card {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: 16px;
+    padding: 2.5rem;
+    width: 100%; max-width: 400px;
+    box-shadow: var(--shadow-lg);
+  }
+  .lock-logo {
+    font-family: var(--font-display);
+    font-size: 2rem;
+    font-weight: 600;
+    color: var(--accent);
+    margin-bottom: 0.25rem;
+    letter-spacing: -0.02em;
+  }
+  .lock-subtitle {
+    font-size: 0.85rem;
+    color: var(--text-light);
+    margin-bottom: 2rem;
+    font-family: var(--font-mono);
+  }
+  .lock-info {
+    background: var(--surface2);
+    border-radius: var(--radius-sm);
+    padding: 1rem;
+    font-size: 0.8rem;
+    color: var(--text-mid);
+    margin-bottom: 1.5rem;
+    line-height: 1.6;
+    border: 1px solid var(--border);
+  }
+  .lock-info strong { color: var(--accent); }
+  .lock-info code {
+    font-family: var(--font-mono);
+    background: var(--accent-dim);
+    padding: 0.1em 0.4em;
+    border-radius: 4px;
+    font-size: 0.9em;
+  }
+  /* NAV */
+  #app { display: none; flex-direction: column; min-height: 100vh; }
+  nav {
+    background: var(--nav-bg);
+    border-bottom: 1px solid var(--border);
+    padding: 0 1.5rem;
+    display: flex;
+    align-items: center;
+    gap: 0;
+    position: sticky; top: 0; z-index: 100;
+    box-shadow: var(--shadow);
+  }
+  .nav-brand {
+    font-family: var(--font-display);
+    font-size: 1.3rem;
+    font-weight: 600;
+    color: var(--accent);
+    letter-spacing: -0.02em;
+    margin-right: 2rem;
+    white-space: nowrap;
+  }
+  .nav-tabs { display: flex; gap: 0; flex: 1; }
+  .nav-tab {
+    padding: 1.1rem 1.25rem;
+    font-size: 0.875rem;
+    font-weight: 500;
+    color: var(--text-light);
+    cursor: pointer;
+    border: none;
+    background: none;
+    border-bottom: 2px solid transparent;
+    transition: all 0.2s;
+    font-family: var(--font-body);
+    letter-spacing: 0.01em;
+  }
+  .nav-tab:hover { color: var(--text); }
+  .nav-tab.active { color: var(--accent); border-bottom-color: var(--accent); }
+  .nav-actions { display: flex; gap: 0.5rem; align-items: center; margin-left: auto; }
+  /* BUTTONS */
+  .btn {
+    display: inline-flex; align-items: center; gap: 0.4rem;
+    padding: 0.55rem 1.1rem;
+    border-radius: var(--radius-sm);
+    font-size: 0.85rem; font-weight: 500;
+    cursor: pointer; border: none;
+    font-family: var(--font-body);
+    transition: all 0.18s;
+    white-space: nowrap;
+  }
+  .btn-primary { background: var(--accent); color: #fff; }
+  .btn-primary:hover { background: var(--accent-light); }
+  .btn-ghost { background: transparent; color: var(--text-mid); border: 1px solid var(--border); }
+  .btn-ghost:hover { background: var(--surface2); color: var(--text); }
+  .btn-danger { background: var(--red-dim); color: var(--red); border: 1px solid rgba(181,58,42,0.2); }
+  .btn-danger:hover { background: var(--red); color: #fff; }
+  .btn-sm { padding: 0.35rem 0.75rem; font-size: 0.8rem; }
+  .btn-icon { padding: 0.55rem; border-radius: var(--radius-sm); aspect-ratio: 1; }
+  /* MAIN CONTENT */
+  main { flex: 1; padding: 1.5rem; max-width: 1400px; margin: 0 auto; width: 100%; }
+  .tab-panel { display: none; }
+  .tab-panel.active { display: block; }
+  /* CARDS */
+  .card {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: var(--radius);
+    padding: 1.25rem;
+    box-shadow: var(--shadow);
+  }
+  /* INPUTS */
+  .form-group { display: flex; flex-direction: column; gap: 0.4rem; }
+  .form-label { font-size: 0.8rem; font-weight: 500; color: var(--text-mid); letter-spacing: 0.03em; text-transform: uppercase; }
+  .form-control {
+    padding: 0.6rem 0.85rem;
+    border: 1px solid var(--border);
+    border-radius: var(--radius-sm);
+    font-size: 0.9rem;
+    background: var(--surface);
+    color: var(--text);
+    font-family: var(--font-body);
+    transition: border-color 0.2s, box-shadow 0.2s;
+    width: 100%;
+  }
+  .form-control:focus {
+    outline: none;
+    border-color: var(--accent);
+    box-shadow: 0 0 0 3px var(--accent-dim);
+  }
+  textarea.form-control { resize: vertical; min-height: 80px; }
+  select.form-control { cursor: pointer; }
+  /* TOOLBAR */
+  .toolbar {
+    display: flex; gap: 0.75rem; flex-wrap: wrap; align-items: flex-end;
+    margin-bottom: 1.25rem;
+  }
+  .toolbar .form-group { flex: 1; min-width: 150px; }
+  /* TASK LIST */
+  .task-grid { display: flex; flex-direction: column; gap: 0.6rem; }
+  .task-card {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: var(--radius);
+    padding: 1rem 1.25rem;
+    display: grid;
+    grid-template-columns: 1fr auto;
+    gap: 0.5rem;
+    align-items: start;
+    box-shadow: var(--shadow);
+    transition: transform 0.15s, box-shadow 0.15s;
+  }
+  .task-card:hover { transform: translateY(-1px); box-shadow: var(--shadow-lg); }
+  .task-name { font-weight: 600; font-size: 0.95rem; margin-bottom: 0.3rem; }
+  .task-meta { display: flex; flex-wrap: wrap; gap: 0.4rem; align-items: center; }
+  .tag {
+    display: inline-flex; align-items: center;
+    padding: 0.2rem 0.55rem;
+    border-radius: 100px;
+    font-size: 0.72rem; font-weight: 500;
+    font-family: var(--font-mono);
+    letter-spacing: 0.02em;
+  }
+  .tag-status-not-started { background: var(--surface2); color: var(--text-mid); }
+  .tag-status-in-progress { background: var(--blue-dim); color: var(--blue); }
+  .tag-status-completed { background: var(--green-dim); color: var(--green); }
+  .tag-status-cancelled { background: var(--red-dim); color: var(--red); }
+  .tag-priority-high { background: var(--red-dim); color: var(--red); }
+  .tag-priority-medium { background: var(--gold-dim); color: var(--gold); }
+  .tag-priority-low { background: var(--green-dim); color: var(--green); }
+  .tag-category { background: var(--accent-dim); color: var(--accent); }
+  .tag-freq { background: var(--surface2); color: var(--text-light); }
+  .task-actions { display: flex; gap: 0.4rem; }
+  .task-comments { font-size: 0.82rem; color: var(--text-light); margin-top: 0.35rem; font-style: italic; }
+  /* MODAL */
+  .modal-overlay {
+    position: fixed; inset: 0; z-index: 200;
+    background: rgba(26,22,17,0.5);
+    display: flex; align-items: center; justify-content: center;
+    padding: 1rem;
+    backdrop-filter: blur(4px);
+    opacity: 0; pointer-events: none;
+    transition: opacity 0.2s;
+  }
+  .modal-overlay.open { opacity: 1; pointer-events: all; }
+  .modal {
+    background: var(--surface);
+    border-radius: 14px;
+    padding: 1.75rem;
+    width: 100%; max-width: 520px;
+    max-height: 90vh;
+    overflow-y: auto;
+    box-shadow: var(--shadow-lg);
+    transform: translateY(12px);
+    transition: transform 0.2s;
+    border: 1px solid var(--border);
+  }
+  .modal-overlay.open .modal { transform: translateY(0); }
+  .modal-header { display: flex; justify-content: space-between; align-items: center; margin-bottom: 1.5rem; }
+  .modal-title { font-family: var(--font-display); font-size: 1.3rem; font-weight: 600; }
+  .modal-body { display: flex; flex-direction: column; gap: 1rem; }
+  .modal-footer { display: flex; justify-content: flex-end; gap: 0.5rem; margin-top: 1.5rem; }
+  .form-row { display: grid; grid-template-columns: 1fr 1fr; gap: 1rem; }
+  /* REPORTS */
+  .report-group { margin-bottom: 2rem; }
+  .report-group-title {
+    font-family: var(--font-display);
+    font-size: 1.1rem; font-weight: 600;
+    margin-bottom: 0.75rem;
+    padding-bottom: 0.5rem;
+    border-bottom: 1px solid var(--border);
+  }
+  table { width: 100%; border-collapse: collapse; }
+  th, td { padding: 0.6rem 0.85rem; text-align: left; font-size: 0.875rem; border-bottom: 1px solid var(--border); }
+  th { font-size: 0.75rem; text-transform: uppercase; letter-spacing: 0.05em; color: var(--text-light); font-family: var(--font-mono); font-weight: 500; }
+  tr:last-child td { border-bottom: none; }
+  tr:hover td { background: var(--surface2); }
+  .count-badge { font-family: var(--font-mono); font-size: 0.8rem; font-weight: 500; }
+  /* PLANNER */
+  .planner-week-grid {
+    display: grid;
+    grid-template-columns: 60px repeat(7, 1fr);
+    border: 1px solid var(--border);
+    border-radius: var(--radius);
+    overflow: hidden;
+    background: var(--surface);
+    box-shadow: var(--shadow);
+  }
+  .planner-day-header {
+    padding: 0.75rem 0.5rem;
+    text-align: center;
+    background: var(--surface2);
+    border-bottom: 1px solid var(--border);
+    font-size: 0.78rem;
+    font-weight: 600;
+    text-transform: uppercase;
+    letter-spacing: 0.05em;
+    color: var(--text-mid);
+    font-family: var(--font-mono);
+  }
+  .planner-day-header.today { color: var(--accent); }
+  .time-gutter { background: var(--surface2); border-bottom: 1px solid var(--border); }
+  .time-label {
+    padding: 0 0.4rem;
+    font-size: 0.68rem;
+    font-family: var(--font-mono);
+    color: var(--text-light);
+    text-align: right;
+    height: 48px;
+    display: flex; align-items: center; justify-content: flex-end;
+    border-bottom: 1px solid var(--border);
+  }
+  .planner-cell {
+    border-left: 1px solid var(--border);
+    border-bottom: 1px solid var(--border);
+    height: 48px;
+    position: relative;
+    cursor: pointer;
+    transition: background 0.15s;
+  }
+  .planner-cell:hover { background: var(--accent-dim); }
+  .planner-col { position: relative; }
+  .planner-entry {
+    position: absolute;
+    left: 2px; right: 2px;
+    border-radius: 5px;
+    padding: 3px 6px;
+    font-size: 0.7rem;
+    font-weight: 500;
+    overflow: hidden;
+    cursor: pointer;
+    background: var(--accent);
+    color: #fff;
+    border: 1px solid rgba(255,255,255,0.2);
+    z-index: 1;
+    transition: opacity 0.15s;
+    line-height: 1.3;
+  }
+  .planner-entry:hover { opacity: 0.85; }
+  .planner-entry-title { font-weight: 600; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  .planner-entry-time { font-size: 0.65rem; opacity: 0.85; font-family: var(--font-mono); }
+  .planner-scroll-wrap { overflow-x: auto; margin-bottom: 1rem; }
+  .planner-col-wrap {
+    position: relative;
+    border-left: 1px solid var(--border);
+  }
+  /* TOAST */
+  #toast-container {
+    position: fixed; bottom: 1.5rem; right: 1.5rem; z-index: 500;
+    display: flex; flex-direction: column; gap: 0.5rem;
+    pointer-events: none;
+  }
+  .toast {
+    background: var(--ink);
+    color: var(--cream);
+    padding: 0.7rem 1.2rem;
+    border-radius: var(--radius-sm);
+    font-size: 0.85rem;
+    box-shadow: var(--shadow-lg);
+    pointer-events: all;
+    animation: slideInRight 0.25s ease;
+    font-family: var(--font-body);
+  }
+  [data-theme="dark"] .toast { background: var(--surface2); color: var(--text); border: 1px solid var(--border); }
+  .toast.success { border-left: 3px solid var(--green); }
+  .toast.error { border-left: 3px solid var(--red); }
+  .toast.info { border-left: 3px solid var(--blue); }
+  @keyframes slideInRight {
+    from { transform: translateX(20px); opacity: 0; }
+    to { transform: translateX(0); opacity: 1; }
+  }
+  /* EMPTY STATE */
+  .empty-state {
+    text-align: center;
+    padding: 3rem 1rem;
+    color: var(--text-light);
+  }
+  .empty-state-icon { font-size: 2.5rem; margin-bottom: 0.75rem; opacity: 0.5; }
+  .empty-state-text { font-size: 0.9rem; }
+  /* SECTION HEADER */
+  .section-header {
+    display: flex; justify-content: space-between; align-items: center;
+    margin-bottom: 1.25rem; flex-wrap: wrap; gap: 0.75rem;
+  }
+  .section-title {
+    font-family: var(--font-display);
+    font-size: 1.5rem; font-weight: 600;
+    letter-spacing: -0.02em;
+  }
+  /* CATEGORY INPUT COMBO */
+  .category-combo { position: relative; }
+  .category-new-input { margin-top: 0.5rem; display: none; }
+  .category-new-input.visible { display: flex; gap: 0.5rem; }
+  /* RESET MODAL OPTIONS */
+  .reset-options { display: flex; flex-direction: column; gap: 0.75rem; margin: 1rem 0; }
+  .reset-option {
+    display: flex; align-items: center; gap: 0.75rem;
+    padding: 0.85rem 1rem;
+    border: 1px solid var(--border);
+    border-radius: var(--radius-sm);
+    cursor: pointer;
+    transition: all 0.15s;
+    background: var(--surface);
+  }
+  .reset-option:hover { border-color: var(--accent); background: var(--accent-dim); }
+  .reset-option input[type="radio"] { accent-color: var(--accent); }
+  .reset-option label { cursor: pointer; font-size: 0.9rem; }
+  /* PASSPHRASE CHANGE INSTRUCTIONS */
+  .hash-instructions {
+    background: var(--surface2);
+    border-radius: var(--radius-sm);
+    padding: 1rem;
+    font-size: 0.78rem;
+    color: var(--text-mid);
+    line-height: 1.7;
+    border: 1px solid var(--border);
+    margin-top: 1rem;
+  }
+  .hash-instructions code {
+    font-family: var(--font-mono);
+    background: var(--accent-dim);
+    color: var(--accent);
+    padding: 0.1em 0.4em;
+    border-radius: 3px;
+    font-size: 0.9em;
+  }
+  /* PRINT */
+  @media print {
+    nav, .toolbar, .task-actions, .section-header .btn, #toast-container,
+    .modal-overlay, #lock-screen, .nav-actions, .planner-tab { display: none !important; }
+    body { background: white; color: black; }
+    main { padding: 0; }
+    .card, .task-card { border: 1px solid #ccc; box-shadow: none; }
+  }
+  /* RESPONSIVE */
+  @media (max-width: 700px) {
+    nav { padding: 0 0.75rem; flex-wrap: wrap; }
+    .nav-brand { margin-right: 1rem; }
+    .nav-tab { padding: 0.85rem 0.75rem; font-size: 0.8rem; }
+    main { padding: 1rem; }
+    .form-row { grid-template-columns: 1fr; }
+    .planner-week-grid { min-width: 700px; }
+    .toolbar { gap: 0.5rem; }
+    .toolbar .form-group { min-width: 120px; }
+  }
+  /* DURATION DISPLAY */
+  .task-duration { font-family: var(--font-mono); font-size: 0.72rem; color: var(--text-light); }
+  /* CONFIRM MODAL */
+  .confirm-message { color: var(--text-mid); font-size: 0.9rem; line-height: 1.6; margin: 0.5rem 0 1rem; }
+  /* PLANNER TOOLBAR */
+  .planner-toolbar { display: flex; gap: 0.75rem; align-items: center; flex-wrap: wrap; margin-bottom: 1rem; }
+</style>
+</head>
+<body>
+
+<!-- LOCK SCREEN -->
+<div id="lock-screen">
+  <div class="lock-card">
+    <div class="lock-logo">Task Planner</div>
+    <div class="lock-subtitle">Enter passphrase to continue</div>
+    <!-- <div class="lock-info">
+      <strong>Default passphrase:</strong> <code>taskflow2024</code><br><br>
+      <strong>To change the passphrase:</strong><br>
+      1. Generate a SHA-256 hash of your desired passphrase<br>
+      2. Replace the <code>PASSPHRASE_HASH</code> constant in the &lt;script&gt; tag
+    </div> -->
+    <div class="form-group" style="margin-bottom:1rem;">
+      <label class="form-label" for="passphrase-input">Passphrase</label>
+      <input class="form-control" type="password" id="passphrase-input" placeholder="Enter passphrase…" autocomplete="off">
+    </div>
+    <div id="lock-error" style="color:var(--red);font-size:0.82rem;margin-bottom:0.75rem;display:none;">Incorrect passphrase.</div>
+    <button class="btn btn-primary" style="width:100%;" id="unlock-btn">Unlock</button>
+  </div>
+</div>
+
+<!-- APP -->
+<div id="app">
+  <nav>
+    <span class="nav-brand">Tasks Planner</span>
+    <div class="nav-tabs">
+      <button class="nav-tab active" data-tab="tasks">All Tasks</button>
+      <button class="nav-tab" data-tab="reports">Reports</button>
+      <button class="nav-tab" data-tab="planner">Daily Planner</button>
+    </div>
+    <div class="nav-actions">
+      <button class="btn btn-ghost btn-sm" id="theme-toggle">🌙 Dark</button>
+      <button class="btn btn-ghost btn-sm" id="lock-btn">🔒 Lock</button>
+    </div>
+  </nav>
+
+  <main>
+    <!-- TASKS TAB -->
+    <div id="tab-tasks" class="tab-panel active">
+      <div class="section-header">
+        <h1 class="section-title">Tasks</h1>
+        <div style="display:flex;gap:0.5rem;flex-wrap:wrap;">
+          <button class="btn btn-ghost btn-sm" id="reset-status-btn">↺ Reset Status</button>
+          <button class="btn btn-primary" id="add-task-btn">+ Add Task</button>
+        </div>
+      </div>
+      <div class="card" style="margin-bottom:1rem;">
+        <div class="toolbar">
+          <div class="form-group" style="flex:2;min-width:180px;">
+            <label class="form-label">Search</label>
+            <input class="form-control" type="text" id="search-input" placeholder="Search tasks…">
+          </div>
+          <div class="form-group">
+            <label class="form-label">Category</label>
+            <select class="form-control" id="filter-category">
+              <option value="">All</option>
+            </select>
+          </div>
+          <div class="form-group">
+            <label class="form-label">Frequency</label>
+            <select class="form-control" id="filter-frequency">
+              <option value="">All</option>
+              <option>Daily</option><option>Weekly</option><option>Monthly</option><option>One-time</option>
+            </select>
+          </div>
+          <div class="form-group">
+            <label class="form-label">Status</label>
+            <select class="form-control" id="filter-status">
+              <option value="">All</option>
+              <option>Not-Started</option><option>In-Progress</option><option>Completed</option><option>Cancelled</option>
+            </select>
+          </div>
+          <div class="form-group">
+            <label class="form-label">Priority</label>
+            <select class="form-control" id="filter-priority">
+              <option value="">All</option>
+              <option>High</option><option>Medium</option><option>Low</option>
+            </select>
+          </div>
+          <div class="form-group">
+            <label class="form-label">Sort by</label>
+            <select class="form-control" id="sort-by">
+              <option value="updatedAt">Updated</option>
+              <option value="name">Name</option>
+              <option value="priority">Priority</option>
+              <option value="status">Status</option>
+              <option value="durationMinutes">Duration</option>
+              <option value="category">Category</option>
+              <option value="frequency">Frequency</option>
+            </select>
+          </div>
+        </div>
+      </div>
+      <div id="tasks-container" class="task-grid"></div>
+    </div>
+
+    <!-- REPORTS TAB -->
+    <div id="tab-reports" class="tab-panel">
+      <div class="section-header">
+        <h1 class="section-title">Reports</h1>
+        <div style="display:flex;gap:0.5rem;">
+          <select class="form-control" id="report-group-by" style="width:auto;">
+            <option value="category">By Category</option>
+            <option value="frequency">By Frequency</option>
+            <option value="priority">By Priority</option>
+          </select>
+          <button class="btn btn-ghost btn-sm" id="print-btn">🖨 Print</button>
+        </div>
+      </div>
+      <div id="reports-container"></div>
+    </div>
+
+    <!-- PLANNER TAB -->
+    <div id="tab-planner" class="tab-panel planner-tab">
+      <div class="section-header">
+        <h1 class="section-title">Weekly Planner</h1>
+        <button class="btn btn-primary" id="add-planner-btn">+ Add Entry</button>
+      </div>
+      <div class="planner-scroll-wrap">
+        <div id="planner-grid"></div>
+      </div>
+    </div>
+  </main>
+</div>
+
+<!-- TOAST CONTAINER -->
+<div id="toast-container"></div>
+
+<!-- TASK MODAL -->
+<div class="modal-overlay" id="task-modal" role="dialog" aria-modal="true" aria-labelledby="task-modal-title">
+  <div class="modal" tabindex="-1">
+    <div class="modal-header">
+      <h2 class="modal-title" id="task-modal-title">Add Task</h2>
+      <button class="btn btn-ghost btn-icon" id="close-task-modal" aria-label="Close">✕</button>
+    </div>
+    <div class="modal-body">
+      <input type="hidden" id="task-id">
+      <div class="form-row">
+        <div class="form-group">
+          <label class="form-label" for="task-name">Task Name *</label>
+          <input class="form-control" type="text" id="task-name" placeholder="Task name…">
+        </div>
+        <div class="form-group">
+          <label class="form-label" for="task-priority">Priority</label>
+          <select class="form-control" id="task-priority">
+            <option value="Medium">Medium</option>
+            <option value="High">High</option>
+            <option value="Low">Low</option>
+          </select>
+        </div>
+      </div>
+      <div class="form-row">
+        <div class="form-group">
+          <label class="form-label" for="task-category-select">Category</label>
+          <div class="category-combo">
+            <select class="form-control" id="task-category-select">
+              <option value="">Select category…</option>
+              <option value="__new__">+ Add New Category</option>
+            </select>
+            <div class="category-new-input" id="new-category-wrap">
+              <input class="form-control" type="text" id="new-category-input" placeholder="New category name…" style="flex:1;">
+              <button class="btn btn-primary btn-sm" id="save-new-category">Add</button>
+            </div>
+          </div>
+        </div>
+        <div class="form-group">
+          <label class="form-label" for="task-frequency">Frequency</label>
+          <select class="form-control" id="task-frequency">
+            <option value="One-time">One-time</option>
+            <option value="Daily">Daily</option>
+            <option value="Weekly">Weekly</option>
+            <option value="Monthly">Monthly</option>
+          </select>
+        </div>
+      </div>
+      <div class="form-row">
+        <div class="form-group">
+          <label class="form-label" for="task-status">Status</label>
+          <select class="form-control" id="task-status">
+            <option value="Not-Started">Not-Started</option>
+            <option value="In-Progress">In-Progress</option>
+            <option value="Completed">Completed</option>
+            <option value="Cancelled">Cancelled</option>
+          </select>
+        </div>
+        <div class="form-group">
+          <label class="form-label" for="task-duration">Duration (minutes)</label>
+          <input class="form-control" type="number" id="task-duration" min="0" placeholder="e.g. 30">
+        </div>
+      </div>
+      <div class="form-group">
+        <label class="form-label" for="task-comments">Comments</label>
+        <textarea class="form-control" id="task-comments" placeholder="Notes or details…"></textarea>
+      </div>
+      <div class="form-group">
+        <label class="form-label" for="task-freq-notes">Frequency Notes</label>
+        <input class="form-control" type="text" id="task-freq-notes" placeholder="e.g. Every Monday morning">
+      </div>
+    </div>
+    <div class="modal-footer">
+      <button class="btn btn-ghost" id="cancel-task-modal">Cancel</button>
+      <button class="btn btn-primary" id="save-task-btn">Save Task</button>
+    </div>
+  </div>
+</div>
+
+<!-- CONFIRM MODAL -->
+<div class="modal-overlay" id="confirm-modal" role="dialog" aria-modal="true" aria-labelledby="confirm-modal-title">
+  <div class="modal" style="max-width:400px;" tabindex="-1">
+    <div class="modal-header">
+      <h2 class="modal-title" id="confirm-modal-title">Confirm</h2>
+      <button class="btn btn-ghost btn-icon" id="close-confirm-modal">✕</button>
+    </div>
+    <p class="confirm-message" id="confirm-message"></p>
+    <div class="modal-footer">
+      <button class="btn btn-ghost" id="confirm-cancel">Cancel</button>
+      <button class="btn btn-danger" id="confirm-ok">Confirm</button>
+    </div>
+  </div>
+</div>
+
+<!-- RESET STATUS MODAL -->
+<div class="modal-overlay" id="reset-modal" role="dialog" aria-modal="true" aria-labelledby="reset-modal-title">
+  <div class="modal" style="max-width:400px;" tabindex="-1">
+    <div class="modal-header">
+      <h2 class="modal-title" id="reset-modal-title">Reset Task Status</h2>
+      <button class="btn btn-ghost btn-icon" id="close-reset-modal">✕</button>
+    </div>
+    <p style="color:var(--text-mid);font-size:0.88rem;margin-bottom:0.5rem;">Select which tasks to reset to <strong>Not-Started</strong>:</p>
+    <div class="reset-options">
+      <label class="reset-option"><input type="radio" name="reset-freq" value="Daily"> <span>Daily tasks</span></label>
+      <label class="reset-option"><input type="radio" name="reset-freq" value="Weekly"> <span>Weekly tasks</span></label>
+      <label class="reset-option"><input type="radio" name="reset-freq" value="Monthly"> <span>Monthly tasks</span></label>
+    </div>
+    <div class="modal-footer">
+      <button class="btn btn-ghost" id="cancel-reset-modal">Cancel</button>
+      <button class="btn btn-danger" id="confirm-reset-btn">Reset</button>
+    </div>
+  </div>
+</div>
+
+<!-- PLANNER MODAL -->
+<div class="modal-overlay" id="planner-modal" role="dialog" aria-modal="true" aria-labelledby="planner-modal-title">
+  <div class="modal" style="max-width:420px;" tabindex="-1">
+    <div class="modal-header">
+      <h2 class="modal-title" id="planner-modal-title">Add Entry</h2>
+      <button class="btn btn-ghost btn-icon" id="close-planner-modal">✕</button>
+    </div>
+    <div class="modal-body">
+      <input type="hidden" id="planner-id">
+      <div class="form-group">
+        <label class="form-label" for="planner-title">Title *</label>
+        <input class="form-control" type="text" id="planner-title" placeholder="Entry title…">
+      </div>
+      <div class="form-row">
+        <div class="form-group">
+          <label class="form-label" for="planner-day">Day</label>
+          <select class="form-control" id="planner-day">
+            <option value="0">Monday</option>
+            <option value="1">Tuesday</option>
+            <option value="2">Wednesday</option>
+            <option value="3">Thursday</option>
+            <option value="4">Friday</option>
+            <option value="5">Saturday</option>
+            <option value="6">Sunday</option>
+          </select>
+        </div>
+        <div class="form-group" style="display:flex;flex-direction:column;gap:0.5rem;">
+          <label class="form-label">Time Range *</label>
+          <div style="display:flex;gap:0.5rem;align-items:center;">
+            <input class="form-control" type="time" id="planner-start" style="flex:1;">
+            <span style="color:var(--text-light);font-size:0.8rem;">to</span>
+            <input class="form-control" type="time" id="planner-end" style="flex:1;">
+          </div>
+        </div>
+      </div>
+      <div class="form-group">
+        <label class="form-label" for="planner-notes">Notes</label>
+        <textarea class="form-control" id="planner-notes" placeholder="Optional notes…" rows="2"></textarea>
+      </div>
+    </div>
+    <div class="modal-footer">
+      <button class="btn btn-danger btn-sm" id="delete-planner-btn" style="margin-right:auto;display:none;">Delete</button>
+      <button class="btn btn-ghost" id="cancel-planner-modal">Cancel</button>
+      <button class="btn btn-primary" id="save-planner-btn">Save</button>
+    </div>
+  </div>
+</div>
+
+<script>
+// ============================================================
+// PASSPHRASE HASH (SHA-256 of "taskflow2024")
+// Replace this hash to change the passphrase:
+// ============================================================
+const PASSPHRASE_HASH = "7193449b7325144d68279de4607575d08c1d9844c70066bd037f05bdb7fc8438";
+// ============================================================
+// Note: The actual hash of "taskflow2024" is computed at runtime.
+// The constant above is used as a fallback default.
+// To use a custom passphrase: compute SHA-256 and replace above.
+// ============================================================
+
+const DAYS = ['Monday','Tuesday','Wednesday','Thursday','Friday','Saturday','Sunday'];
+const HOURS_START = 6; // 6am
+const HOURS_END = 23;  // 11pm
+const SLOT_HEIGHT = 48; // px per hour
+
+// ============ STATE ============
+const state = {
+  tasks: [],
+  planner: [],
+  categories: ['Child Care','Laundry and Bath','Kitchen', 'Living Room','Bed Room','Work','Personal','Health', 'External'],
+  settings: { theme: 'light' },
+  unlocked: false
+};
+
+// ============ STORAGE ============
+function loadState() {
+  try {
+    const saved = localStorage.getItem('taskflow_state');
+    if (saved) {
+      const parsed = JSON.parse(saved);
+      if (parsed.tasks) state.tasks = parsed.tasks;
+      if (parsed.planner) state.planner = parsed.planner;
+      if (parsed.categories && parsed.categories.length) state.categories = parsed.categories;
+      if (parsed.settings) state.settings = { ...state.settings, ...parsed.settings };
+    }
+  } catch(e) { console.warn('State load error:', e); }
+}
+
+function saveState() {
+  try {
+    localStorage.setItem('taskflow_state', JSON.stringify({
+      tasks: state.tasks,
+      planner: state.planner,
+      categories: state.categories,
+      settings: state.settings
+    }));
+  } catch(e) { showToast('Storage error – changes may not persist.', 'error'); }
+}
+
+// ============ CRYPTO ============
+async function hashPassphrase(pass) {
+  const enc = new TextEncoder().encode(pass);
+  const buf = await crypto.subtle.digest('SHA-256', enc);
+  return Array.from(new Uint8Array(buf)).map(b=>b.toString(16).padStart(2,'0')).join('');
+}
+
+// Store the actual hash of the default passphrase
+let storedHash = null;
+
+async function initHash() {
+  // Use PASSPHRASE_HASH if it has been replaced from the default placeholder,
+  // otherwise fall back to computing the hash of the default passphrase.
+  const defaultHash = await hashPassphrase('taskflow2024');
+  if (PASSPHRASE_HASH && PASSPHRASE_HASH !== defaultHash) {
+    // Developer has replaced PASSPHRASE_HASH with a custom hash — use it directly.
+    storedHash = PASSPHRASE_HASH;
+  } else {
+    // No custom hash in the file — use the computed default.
+    storedHash = defaultHash;
+  }
+}
+
+async function tryUnlock(pass) {
+  const hash = await hashPassphrase(pass);
+  return hash === storedHash;
+}
+
+// ============ TOAST ============
+function showToast(msg, type='info') {
+  const container = document.getElementById('toast-container');
+  const el = document.createElement('div');
+  el.className = `toast ${type}`;
+  el.textContent = msg;
+  container.appendChild(el);
+  setTimeout(() => el.remove(), 3200);
+}
+
+// ============ THEME ============
+function applyTheme(theme) {
+  document.documentElement.setAttribute('data-theme', theme);
+  const btn = document.getElementById('theme-toggle');
+  if (btn) btn.textContent = theme === 'dark' ? '☀️ Light' : '🌙 Dark';
+  state.settings.theme = theme;
+}
+
+// ============ TAB SYSTEM ============
+function switchTab(tab) {
+  document.querySelectorAll('.nav-tab').forEach(t => t.classList.toggle('active', t.dataset.tab === tab));
+  document.querySelectorAll('.tab-panel').forEach(p => p.classList.toggle('active', p.id === `tab-${tab}`));
+  if (tab === 'tasks') renderTasks();
+  if (tab === 'reports') renderReports();
+  if (tab === 'planner') renderPlanner();
+}
+
+// ============ ID ============
+function uid() { return Date.now().toString(36) + Math.random().toString(36).slice(2); }
+
+// ============ CATEGORIES ============
+function normalizeCategory(cat) { return cat.trim(); }
+
+function addCategory(name) {
+  const n = normalizeCategory(name);
+  if (!n) return false;
+  const exists = state.categories.some(c => c.toLowerCase() === n.toLowerCase());
+  if (exists) return false;
+  state.categories.push(n);
+  saveState();
+  populateCategoryDropdowns();
+  return true;
+}
+
+function populateCategoryDropdowns() {
+  // Task modal dropdown
+  const sel = document.getElementById('task-category-select');
+  if (sel) {
+    const currentVal = sel.value;
+    sel.innerHTML = '<option value="">Select category…</option>' +
+      state.categories.map(c => `<option value="${esc(c)}">${esc(c)}</option>`).join('') +
+      '<option value="__new__">+ Add New Category</option>';
+    if (currentVal && currentVal !== '__new__') sel.value = currentVal;
+  }
+  // Filter dropdown
+  const filterSel = document.getElementById('filter-category');
+  if (filterSel) {
+    const fVal = filterSel.value;
+    filterSel.innerHTML = '<option value="">All</option>' +
+      state.categories.map(c => `<option value="${esc(c)}">${esc(c)}</option>`).join('');
+    if (fVal) filterSel.value = fVal;
+  }
+}
+
+// ============ ESCAPE ============
+function esc(s) {
+  if (s == null) return '';
+  return String(s).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;');
+}
+
+// ============ PRIORITY SORT ORDER ============
+const PRIORITY_ORDER = { High: 0, Medium: 1, Low: 2 };
+const STATUS_ORDER = { 'Not-Started': 0, 'In-Progress': 1, 'Completed': 2, 'Cancelled': 3 };
+
+// ============ RENDER TASKS ============
+function getFilteredSortedTasks() {
+  const search = document.getElementById('search-input')?.value.toLowerCase() || '';
+  const fCat = document.getElementById('filter-category')?.value || '';
+  const fFreq = document.getElementById('filter-frequency')?.value || '';
+  const fStatus = document.getElementById('filter-status')?.value || '';
+  const fPri = document.getElementById('filter-priority')?.value || '';
+  const sortBy = document.getElementById('sort-by')?.value || 'updatedAt';
+
+  let tasks = state.tasks.filter(t => {
+    if (fCat && t.category !== fCat) return false;
+    if (fFreq && t.frequency !== fFreq) return false;
+    if (fStatus && t.status !== fStatus) return false;
+    if (fPri && t.priority !== fPri) return false;
+    if (search) {
+      const haystack = [t.name, t.category, t.frequency, t.status, t.priority, t.comments, t.frequencyNotes].join(' ').toLowerCase();
+      if (!haystack.includes(search)) return false;
+    }
+    return true;
+  });
+
+  tasks.sort((a,b) => {
+    switch(sortBy) {
+      case 'name': return (a.name||'').localeCompare(b.name||'');
+      case 'priority': return (PRIORITY_ORDER[a.priority]??99)-(PRIORITY_ORDER[b.priority]??99);
+      case 'status': return (STATUS_ORDER[a.status]??99)-(STATUS_ORDER[b.status]??99);
+      case 'durationMinutes': return (b.durationMinutes||0)-(a.durationMinutes||0);
+      case 'category': return (a.category||'').localeCompare(b.category||'');
+      case 'frequency': return (a.frequency||'').localeCompare(b.frequency||'');
+      default: return new Date(b.updatedAt||0)-new Date(a.updatedAt||0);
+    }
+  });
+  return tasks;
+}
+
+function renderTasks() {
+  const container = document.getElementById('tasks-container');
+  const tasks = getFilteredSortedTasks();
+  if (!tasks.length) {
+    container.innerHTML = `<div class="empty-state"><div class="empty-state-icon">📋</div><div class="empty-state-text">No tasks found. Add one above!</div></div>`;
+    return;
+  }
+  container.innerHTML = tasks.map(t => `
+    <div class="task-card" data-id="${t.id}">
+      <div>
+        <div class="task-name">${esc(t.name)}</div>
+        <div class="task-meta">
+          <span class="tag tag-status-${statusClass(t.status)}">${esc(t.status)}</span>
+          <span class="tag tag-priority-${(t.priority||'').toLowerCase()}">${esc(t.priority)}</span>
+          ${t.category ? `<span class="tag tag-category">${esc(t.category)}</span>` : ''}
+          <span class="tag tag-freq">${esc(t.frequency)}</span>
+          ${t.durationMinutes ? `<span class="task-duration">⏱ ${t.durationMinutes}m</span>` : ''}
+        </div>
+        ${t.comments ? `<div class="task-comments">${esc(t.comments)}</div>` : ''}
+      </div>
+      <div class="task-actions">
+        <button class="btn btn-ghost btn-sm" onclick="openEditTask('${t.id}')">Edit</button>
+        <button class="btn btn-danger btn-sm" onclick="confirmDeleteTask('${t.id}')">Delete</button>
+      </div>
+    </div>
+  `).join('');
+}
+
+function statusClass(s) {
+  return (s||'').toLowerCase().replace('-','');
+}
+
+// ============ TASK MODAL ============
+let editingTaskId = null;
+
+function openAddTask() {
+  editingTaskId = null;
+  document.getElementById('task-modal-title').textContent = 'Add Task';
+  document.getElementById('task-id').value = '';
+  document.getElementById('task-name').value = '';
+  document.getElementById('task-priority').value = 'Medium';
+  document.getElementById('task-category-select').value = '';
+  document.getElementById('task-frequency').value = 'One-time';
+  document.getElementById('task-status').value = 'Not-Started';
+  document.getElementById('task-duration').value = '';
+  document.getElementById('task-comments').value = '';
+  document.getElementById('task-freq-notes').value = '';
+  document.getElementById('new-category-wrap').classList.remove('visible');
+  populateCategoryDropdowns();
+  openModal('task-modal');
+}
+
+function openEditTask(id) {
+  const task = state.tasks.find(t => t.id === id);
+  if (!task) return;
+  editingTaskId = id;
+  document.getElementById('task-modal-title').textContent = 'Edit Task';
+  document.getElementById('task-id').value = id;
+  document.getElementById('task-name').value = task.name || '';
+  document.getElementById('task-priority').value = task.priority || 'Medium';
+  document.getElementById('task-frequency').value = task.frequency || 'One-time';
+  document.getElementById('task-status').value = task.status || 'Not-Started';
+  document.getElementById('task-duration').value = task.durationMinutes || '';
+  document.getElementById('task-comments').value = task.comments || '';
+  document.getElementById('task-freq-notes').value = task.frequencyNotes || '';
+  populateCategoryDropdowns();
+  document.getElementById('task-category-select').value = task.category || '';
+  document.getElementById('new-category-wrap').classList.remove('visible');
+  openModal('task-modal');
+}
+
+function saveTask() {
+  const name = document.getElementById('task-name').value.trim();
+  if (!name) { showToast('Task name is required.', 'error'); return; }
+  const category = document.getElementById('task-category-select').value === '__new__' ? '' : document.getElementById('task-category-select').value;
+  const now = new Date().toISOString();
+  if (editingTaskId) {
+    const idx = state.tasks.findIndex(t => t.id === editingTaskId);
+    if (idx >= 0) {
+      state.tasks[idx] = {
+        ...state.tasks[idx],
+        name,
+        category,
+        frequency: document.getElementById('task-frequency').value,
+        status: document.getElementById('task-status').value,
+        durationMinutes: parseInt(document.getElementById('task-duration').value) || 0,
+        priority: document.getElementById('task-priority').value,
+        comments: document.getElementById('task-comments').value.trim(),
+        frequencyNotes: document.getElementById('task-freq-notes').value.trim(),
+        updatedAt: now
+      };
+    }
+    showToast('Task updated.', 'success');
+  } else {
+    state.tasks.unshift({
+      id: uid(), name, category,
+      frequency: document.getElementById('task-frequency').value,
+      status: document.getElementById('task-status').value,
+      durationMinutes: parseInt(document.getElementById('task-duration').value) || 0,
+      priority: document.getElementById('task-priority').value,
+      comments: document.getElementById('task-comments').value.trim(),
+      frequencyNotes: document.getElementById('task-freq-notes').value.trim(),
+      createdAt: now, updatedAt: now
+    });
+    showToast('Task added.', 'success');
+  }
+  saveState();
+  closeModal('task-modal');
+  renderTasks();
+}
+
+function confirmDeleteTask(id) {
+  const task = state.tasks.find(t => t.id === id);
+  if (!task) return;
+  showConfirm(`Delete "${task.name}"? This cannot be undone.`, () => {
+    state.tasks = state.tasks.filter(t => t.id !== id);
+    saveState();
+    renderTasks();
+    showToast('Task deleted.', 'info');
+  });
+}
+
+// ============ RESET STATUS ============
+function resetTaskStatusByFrequency(frequency) {
+  let count = 0;
+  state.tasks.forEach(t => {
+    if (t.frequency === frequency) {
+      t.status = 'Not-Started';
+      t.updatedAt = new Date().toISOString();
+      count++;
+    }
+  });
+  saveState();
+  renderTasks();
+  showToast(`Reset ${count} ${frequency.toLowerCase()} task(s) to Not-Started.`, 'success');
+}
+
+// ============ MODAL HELPERS ============
+function openModal(id) {
+  const overlay = document.getElementById(id);
+  overlay.classList.add('open');
+  const focusable = overlay.querySelector('input, select, textarea, button:not(.btn-icon)');
+  setTimeout(() => { if (focusable) focusable.focus(); }, 100);
+}
+
+function closeModal(id) {
+  document.getElementById(id).classList.remove('open');
+}
+
+// ============ CONFIRM MODAL ============
+let confirmCallback = null;
+
+function showConfirm(msg, onOk) {
+  document.getElementById('confirm-message').textContent = msg;
+  confirmCallback = onOk;
+  openModal('confirm-modal');
+}
+
+// ============ RENDER REPORTS ============
+function renderReports() {
+  const groupBy = document.getElementById('report-group-by')?.value || 'category';
+  const container = document.getElementById('reports-container');
+  const tasks = state.tasks;
+
+  if (!tasks.length) {
+    container.innerHTML = `<div class="empty-state"><div class="empty-state-icon">📊</div><div class="empty-state-text">No tasks to report on yet.</div></div>`;
+    return;
+  }
+
+  const groups = {};
+  tasks.forEach(t => {
+    const key = t[groupBy] || '(None)';
+    if (!groups[key]) groups[key] = [];
+    groups[key].push(t);
+  });
+
+  const statusList = ['Not-Started','In-Progress','Completed','Cancelled'];
+  const priorityList = ['High','Medium','Low'];
+
+  container.innerHTML = Object.entries(groups).sort((a,b) => a[0].localeCompare(b[0])).map(([group, items]) => {
+    const byStatus = {};
+    statusList.forEach(s => { byStatus[s] = items.filter(t => t.status === s).length; });
+    const totalDuration = items.reduce((sum, t) => sum + (t.durationMinutes || 0), 0);
+    return `
+      <div class="card report-group">
+        <div class="report-group-title">${esc(group)} <span style="font-size:0.8rem;font-weight:400;color:var(--text-light);">(${items.length} task${items.length!==1?'s':''})</span></div>
+        <table>
+          <thead><tr><th>Task</th><th>Status</th><th>Priority</th><th>Frequency</th><th>Duration</th></tr></thead>
+          <tbody>
+            ${items.map(t => `
+              <tr>
+                <td>${esc(t.name)}</td>
+                <td><span class="tag tag-status-${statusClass(t.status)}">${esc(t.status)}</span></td>
+                <td><span class="tag tag-priority-${(t.priority||'').toLowerCase()}">${esc(t.priority)}</span></td>
+                <td>${esc(t.frequency)}</td>
+                <td class="count-badge">${t.durationMinutes ? t.durationMinutes+'m' : '—'}</td>
+              </tr>`).join('')}
+          </tbody>
+          <tfoot>
+            <tr style="font-weight:500;">
+              <td colspan="4">Total Duration</td>
+              <td class="count-badge">${totalDuration}m</td>
+            </tr>
+            ${statusList.filter(s => byStatus[s]).map(s => `
+              <tr>
+                <td colspan="4" style="color:var(--text-light);font-size:0.82rem;">${s}</td>
+                <td class="count-badge">${byStatus[s]}</td>
+              </tr>`).join('')}
+          </tfoot>
+        </table>
+      </div>`;
+  }).join('');
+}
+
+// ============ RENDER PLANNER ============
+function renderPlanner() {
+  const grid = document.getElementById('planner-grid');
+  const today = new Date().getDay(); // 0=Sun
+  // Convert to Mon=0..Sun=6
+  const todayIdx = today === 0 ? 6 : today - 1;
+
+  // Build the grid HTML
+  let html = `<div class="planner-week-grid">`;
+
+  // Header row: empty gutter + day names
+  html += `<div class="planner-day-header time-gutter"></div>`;
+  DAYS.forEach((day, i) => {
+    html += `<div class="planner-day-header${i === todayIdx ? ' today' : ''}">${day}</div>`;
+  });
+
+  // Time slots
+  for (let h = HOURS_START; h < HOURS_END; h++) {
+    const label = h < 12 ? `${h}am` : h === 12 ? '12pm' : `${h-12}pm`;
+    html += `<div class="time-label">${label}</div>`;
+    DAYS.forEach((day, dayIdx) => {
+      html += `<div class="planner-cell" data-day="${dayIdx}" data-hour="${h}"></div>`;
+    });
+  }
+
+  html += `</div>`;
+  grid.innerHTML = html;
+
+  // Now overlay entries using absolute positioning per column
+  // We need to wrap each column for absolute positioning
+  // Re-render using a CSS grid overlay approach
+  renderPlannerEntries();
+}
+
+function renderPlannerEntries() {
+  // Remove old entry overlays
+  document.querySelectorAll('.planner-entry').forEach(e => e.remove());
+
+  const gridEl = document.querySelector('.planner-week-grid');
+  if (!gridEl) return;
+  const gridRect = gridEl.getBoundingClientRect();
+
+  // Get a reference cell to compute column widths and row heights
+  const cells = document.querySelectorAll('.planner-cell');
+  if (!cells.length) return;
+
+  // Get the planner-week-grid offset info from the DOM structure
+  // Grid: col 0 = gutter, cols 1-7 = days
+  // Rows: row 0 = header, rows 1..N = time slots
+  // Each slot = SLOT_HEIGHT px
+
+  // Get column positions using the header cells
+  const headers = document.querySelectorAll('.planner-day-header');
+  // headers[0] = gutter, headers[1..7] = days
+  const colPositions = [];
+  headers.forEach((h, i) => {
+    if (i === 0) return;
+    const r = h.getBoundingClientRect();
+    colPositions.push({ left: r.left, width: r.width });
+  });
+
+  // Header height
+  const headerHeight = headers[0].getBoundingClientRect().height;
+
+  state.planner.forEach(entry => {
+    const dayIdx = parseInt(entry.day);
+    if (dayIdx < 0 || dayIdx > 6) return;
+    const col = colPositions[dayIdx];
+    if (!col) return;
+
+    const startMins = timeToMins(entry.startTime);
+    const endMins = timeToMins(entry.endTime);
+    const startOffset = HOURS_START * 60;
+    const topPx = ((startMins - startOffset) / 60) * SLOT_HEIGHT + headerHeight;
+    const heightPx = Math.max(((endMins - startMins) / 60) * SLOT_HEIGHT, 20);
+
+    const el = document.createElement('div');
+    el.className = 'planner-entry';
+    el.dataset.id = entry.id;
+    el.innerHTML = `<div class="planner-entry-title">${esc(entry.title)}</div><div class="planner-entry-time">${entry.startTime}–${entry.endTime}</div>`;
+    el.style.cssText = `position:fixed;top:${topPx + gridEl.getBoundingClientRect().top - gridRect.top + gridEl.scrollTop}px;left:${col.left + 2}px;width:${col.width - 4}px;height:${heightPx}px;`;
+
+    // Use position relative to the grid instead
+    el.style.position = '';
+    gridEl.style.position = 'relative';
+
+    // Calculate relative to grid
+    const gridScrollEl = gridEl.closest('.planner-scroll-wrap') || gridEl.parentElement;
+    el.style.cssText = '';
+    el.style.position = 'absolute';
+
+    // Find first cell in this column to get left/width
+    const firstCellInCol = gridEl.querySelector(`.planner-cell[data-day="${dayIdx}"][data-hour="${HOURS_START}"]`);
+    if (!firstCellInCol) return;
+
+    const cellRect = firstCellInCol.getBoundingClientRect();
+    const gridBounds = gridEl.getBoundingClientRect();
+    const relLeft = cellRect.left - gridBounds.left + 2;
+    const cellWidth = cellRect.width - 4;
+    const relTop = ((startMins - startOffset) / 60) * SLOT_HEIGHT + headerHeight;
+    const entryHeight = Math.max(((endMins - startMins) / 60) * SLOT_HEIGHT, 20);
+
+    el.style.left = `${relLeft}px`;
+    el.style.top = `${relTop}px`;
+    el.style.width = `${cellWidth}px`;
+    el.style.height = `${entryHeight}px`;
+
+    el.addEventListener('click', () => openEditPlannerEntry(entry.id));
+    gridEl.appendChild(el);
+  });
+}
+
+function timeToMins(t) {
+  if (!t) return 0;
+  const [h,m] = t.split(':').map(Number);
+  return h * 60 + (m||0);
+}
+
+// ============ PLANNER MODAL ============
+let editingPlannerId = null;
+
+function openAddPlannerEntry(dayIdx, hour) {
+  editingPlannerId = null;
+  document.getElementById('planner-modal-title').textContent = 'Add Entry';
+  document.getElementById('planner-id').value = '';
+  document.getElementById('planner-title').value = '';
+  document.getElementById('planner-day').value = dayIdx ?? 0;
+  document.getElementById('planner-start').value = hour != null ? `${String(hour).padStart(2,'0')}:00` : '09:00';
+  document.getElementById('planner-end').value = hour != null ? `${String(Math.min(hour+1,22)).padStart(2,'0')}:00` : '10:00';
+  document.getElementById('planner-notes').value = '';
+  document.getElementById('delete-planner-btn').style.display = 'none';
+  openModal('planner-modal');
+}
+
+function openEditPlannerEntry(id) {
+  const entry = state.planner.find(e => e.id === id);
+  if (!entry) return;
+  editingPlannerId = id;
+  document.getElementById('planner-modal-title').textContent = 'Edit Entry';
+  document.getElementById('planner-id').value = id;
+  document.getElementById('planner-title').value = entry.title || '';
+  document.getElementById('planner-day').value = entry.day ?? 0;
+  document.getElementById('planner-start').value = entry.startTime || '09:00';
+  document.getElementById('planner-end').value = entry.endTime || '10:00';
+  document.getElementById('planner-notes').value = entry.notes || '';
+  document.getElementById('delete-planner-btn').style.display = 'inline-flex';
+  openModal('planner-modal');
+}
+
+function savePlannerEntry() {
+  const title = document.getElementById('planner-title').value.trim();
+  if (!title) { showToast('Title is required.', 'error'); return; }
+  const startTime = document.getElementById('planner-start').value;
+  const endTime = document.getElementById('planner-end').value;
+  if (!startTime || !endTime) { showToast('Start and end time are required.', 'error'); return; }
+  if (timeToMins(endTime) <= timeToMins(startTime)) { showToast('End time must be after start time.', 'error'); return; }
+
+  const entry = {
+    id: editingPlannerId || uid(),
+    title,
+    day: parseInt(document.getElementById('planner-day').value),
+    startTime,
+    endTime,
+    notes: document.getElementById('planner-notes').value.trim()
+  };
+
+  if (editingPlannerId) {
+    const idx = state.planner.findIndex(e => e.id === editingPlannerId);
+    if (idx >= 0) state.planner[idx] = entry;
+    showToast('Entry updated.', 'success');
+  } else {
+    state.planner.push(entry);
+    showToast('Entry added.', 'success');
+  }
+  saveState();
+  closeModal('planner-modal');
+  renderPlanner();
+}
+
+function deletePlannerEntry(id) {
+  state.planner = state.planner.filter(e => e.id !== id);
+  saveState();
+  closeModal('planner-modal');
+  renderPlanner();
+  showToast('Entry deleted.', 'info');
+}
+
+// ============ EVENT LISTENERS ============
+document.addEventListener('DOMContentLoaded', async () => {
+  await initHash();
+  loadState();
+  applyTheme(state.settings.theme);
+
+  // Passphrase unlock
+  document.getElementById('unlock-btn').addEventListener('click', handleUnlock);
+  document.getElementById('passphrase-input').addEventListener('keydown', e => {
+    if (e.key === 'Enter') handleUnlock();
+  });
+
+  // Nav tabs
+  document.querySelectorAll('.nav-tab').forEach(tab => {
+    tab.addEventListener('click', () => switchTab(tab.dataset.tab));
+  });
+
+  // Theme toggle
+  document.getElementById('theme-toggle').addEventListener('click', () => {
+    const newTheme = state.settings.theme === 'dark' ? 'light' : 'dark';
+    applyTheme(newTheme);
+    saveState();
+  });
+
+  // Lock
+  document.getElementById('lock-btn').addEventListener('click', () => {
+    state.unlocked = false;
+    document.getElementById('app').style.display = 'none';
+    document.getElementById('lock-screen').style.display = 'flex';
+    document.getElementById('passphrase-input').value = '';
+    document.getElementById('lock-error').style.display = 'none';
+  });
+
+  // Add task
+  document.getElementById('add-task-btn').addEventListener('click', openAddTask);
+  document.getElementById('close-task-modal').addEventListener('click', () => closeModal('task-modal'));
+  document.getElementById('cancel-task-modal').addEventListener('click', () => closeModal('task-modal'));
+  document.getElementById('save-task-btn').addEventListener('click', saveTask);
+
+  // Category combo
+  document.getElementById('task-category-select').addEventListener('change', function() {
+    const wrap = document.getElementById('new-category-wrap');
+    if (this.value === '__new__') {
+      wrap.classList.add('visible');
+      document.getElementById('new-category-input').focus();
+    } else {
+      wrap.classList.remove('visible');
+    }
+  });
+
+  document.getElementById('save-new-category').addEventListener('click', () => {
+    const val = document.getElementById('new-category-input').value.trim();
+    if (!val) { showToast('Category name cannot be empty.', 'error'); return; }
+    const added = addCategory(val);
+    if (!added) { showToast('Category already exists.', 'error'); return; }
+    document.getElementById('task-category-select').value = val;
+    document.getElementById('new-category-wrap').classList.remove('visible');
+    document.getElementById('new-category-input').value = '';
+    showToast(`Category "${val}" added.`, 'success');
+  });
+
+  document.getElementById('new-category-input').addEventListener('keydown', e => {
+    if (e.key === 'Enter') document.getElementById('save-new-category').click();
+  });
+
+  // Filters/search
+  ['search-input','filter-category','filter-frequency','filter-status','filter-priority','sort-by'].forEach(id => {
+    document.getElementById(id)?.addEventListener('input', renderTasks);
+    document.getElementById(id)?.addEventListener('change', renderTasks);
+  });
+
+  // Confirm modal
+  document.getElementById('close-confirm-modal').addEventListener('click', () => closeModal('confirm-modal'));
+  document.getElementById('confirm-cancel').addEventListener('click', () => closeModal('confirm-modal'));
+  document.getElementById('confirm-ok').addEventListener('click', () => {
+    closeModal('confirm-modal');
+    if (confirmCallback) { confirmCallback(); confirmCallback = null; }
+  });
+
+  // Reset status modal
+  document.getElementById('reset-status-btn').addEventListener('click', () => openModal('reset-modal'));
+  document.getElementById('close-reset-modal').addEventListener('click', () => closeModal('reset-modal'));
+  document.getElementById('cancel-reset-modal').addEventListener('click', () => closeModal('reset-modal'));
+  document.getElementById('confirm-reset-btn').addEventListener('click', () => {
+    const sel = document.querySelector('input[name="reset-freq"]:checked');
+    if (!sel) { showToast('Please select a frequency.', 'error'); return; }
+    showConfirm(`Reset all ${sel.value} tasks to "Not-Started"?`, () => {
+      resetTaskStatusByFrequency(sel.value);
+    });
+    closeModal('reset-modal');
+  });
+
+  // Reports
+  document.getElementById('report-group-by').addEventListener('change', renderReports);
+  document.getElementById('print-btn').addEventListener('click', () => window.print());
+
+  // Planner modal
+  document.getElementById('add-planner-btn').addEventListener('click', () => openAddPlannerEntry(0, 9));
+  document.getElementById('close-planner-modal').addEventListener('click', () => closeModal('planner-modal'));
+  document.getElementById('cancel-planner-modal').addEventListener('click', () => closeModal('planner-modal'));
+  document.getElementById('save-planner-btn').addEventListener('click', savePlannerEntry);
+  document.getElementById('delete-planner-btn').addEventListener('click', () => {
+    if (editingPlannerId) {
+      showConfirm('Delete this planner entry?', () => deletePlannerEntry(editingPlannerId));
+      closeModal('planner-modal');
+    }
+  });
+
+  // Click on planner cell to add
+  document.getElementById('planner-grid').addEventListener('click', e => {
+    const cell = e.target.closest('.planner-cell');
+    if (cell) {
+      const dayIdx = parseInt(cell.dataset.day);
+      const hour = parseInt(cell.dataset.hour);
+      openAddPlannerEntry(dayIdx, hour);
+    }
+  });
+
+  // Close modals on overlay click
+  document.querySelectorAll('.modal-overlay').forEach(overlay => {
+    overlay.addEventListener('click', e => {
+      if (e.target === overlay) closeModal(overlay.id);
+    });
+  });
+
+  // ESC to close modals
+  document.addEventListener('keydown', e => {
+    if (e.key === 'Escape') {
+      document.querySelectorAll('.modal-overlay.open').forEach(m => closeModal(m.id));
+    }
+  });
+
+  // Focus trap in modals
+  document.querySelectorAll('.modal-overlay').forEach(overlay => {
+    overlay.addEventListener('keydown', e => {
+      if (e.key !== 'Tab') return;
+      const focusable = overlay.querySelectorAll('input, select, textarea, button, [tabindex]:not([tabindex="-1"])');
+      const first = focusable[0], last = focusable[focusable.length-1];
+      if (e.shiftKey ? document.activeElement === first : document.activeElement === last) {
+        e.preventDefault();
+        (e.shiftKey ? last : first).focus();
+      }
+    });
+  });
+
+  // Handle window resize to re-render planner entries
+  window.addEventListener('resize', () => {
+    if (document.getElementById('tab-planner').classList.contains('active')) {
+      renderPlannerEntries();
+    }
+  });
+});
+
+async function handleUnlock() {
+  const pass = document.getElementById('passphrase-input').value;
+  const ok = await tryUnlock(pass);
+  if (ok) {
+    state.unlocked = true;
+    document.getElementById('lock-screen').style.display = 'none';
+    document.getElementById('app').style.display = 'flex';
+    populateCategoryDropdowns();
+    renderTasks();
+  } else {
+    document.getElementById('lock-error').style.display = 'block';
+    document.getElementById('passphrase-input').select();
+  }
+}
+</script>
+</body>
+</html>
