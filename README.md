@@ -1,18 +1,18 @@
-# TaskFlow
+# Tasks Planner
 
 > A self-contained, browser-based Task Management and Weekly Planner — no server, no dependencies, no installation.
 
 ---
 
-## What is TaskFlow?
+## What is Tasks Planner?
 
-TaskFlow is a single HTML file that runs entirely in your browser. It gives you a private, offline-capable workspace to manage tasks, visualize productivity through reports, and plan your week on an interactive time-grid planner — all protected by a SHA-256 hashed passphrase.
+Tasks Planner is a single HTML file that runs entirely in your browser. It gives you a private, offline-capable workspace to manage tasks, visualize productivity through reports, and plan your week on an interactive time-grid planner — all protected by a SHA-256 hashed passphrase.
 
 ---
 
 ## Quick Start
 
-1. Download `taskflow.html`
+1. Download `index.html`
 2. Open it in any modern browser (Chrome, Firefox, Safari, Edge)
 3. Enter the default passphrase: **`taskflow2024`**
 4. Start adding tasks and planning your week
@@ -71,7 +71,7 @@ Requires: `Web Crypto API`, `localStorage`, CSS Grid, CSS Custom Properties.
 ## Project Structure
 
 ```
-taskflow.html   ← The entire application (HTML + CSS + JS, single file)
+index.html   ← The entire application (HTML + CSS + JS, single file)
 README.md       ← This file
 DOCUMENTATION.md ← Full technical and user documentation
 LICENSE         ← MIT License

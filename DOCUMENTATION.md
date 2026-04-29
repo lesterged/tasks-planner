@@ -1,7 +1,7 @@
-# TaskFlow — Full Documentation
+# Tasks Planner — Full Documentation
 
 **Version:** 1.0  
-**File:** `taskflow.html`  
+**File:** `Tasks Planner.html`  
 **Last Updated:** 2025
 
 ---
@@ -20,14 +20,14 @@
 10. [localStorage Schema](#10-localstorage-schema)
 11. [Keyboard & Accessibility](#11-keyboard--accessibility)
 12. [Print Support](#12-print-support)
-13. [Extending TaskFlow](#13-extending-taskflow)
+13. [Extending Tasks Planner](#13-extending-Tasks Planner)
 14. [Troubleshooting](#14-troubleshooting)
 
 ---
 
 ## 1. Overview
 
-TaskFlow is a zero-dependency, single-file web application for personal task management and weekly scheduling. It runs entirely in the browser — no server, no build step, no package manager.
+Tasks Planner is a zero-dependency, single-file web application for personal task management and weekly scheduling. It runs entirely in the browser — no server, no build step, no package manager.
 
 ### Design Goals
 
@@ -41,10 +41,10 @@ TaskFlow is a zero-dependency, single-file web application for personal task man
 
 ## 2. Architecture
 
-TaskFlow is structured as a single HTML file with three embedded sections:
+Tasks Planner is structured as a single HTML file with three embedded sections:
 
 ```
-taskflow.html
+index.html
 ├── <head>        — Google Fonts links, CSS variables, all component styles
 ├── <body>
 │   ├── #lock-screen    — Passphrase entry UI (shown on load)
@@ -115,7 +115,7 @@ This constant is a fallback. On first load, `initHash()` computes the SHA-256 of
    - **Online:** Use a tool like [emn178.github.io/online-tools/sha256.html](https://emn178.github.io/online-tools/sha256.html) (enter passphrase, copy hex output)
    - **Terminal (Linux/Mac):** `echo -n "mynewpassphrase" | sha256sum`
    - **Terminal (Windows PowerShell):** `[System.BitConverter]::ToString([System.Security.Cryptography.SHA256]::Create().ComputeHash([System.Text.Encoding]::UTF8.GetBytes("mynewpassphrase"))).Replace("-","").ToLower()`
-3. Open `taskflow.html` in a text editor.
+3. Open `index.html` in a text editor.
 4. Replace the value of `PASSPHRASE_HASH` with your new hash.
 5. Also update the `initHash()` function's `hashPassphrase('taskflow2024')` call to use your new passphrase, or the lock will silently compute the old hash on first run.
 
@@ -459,7 +459,7 @@ Because TaskFlow is a single self-contained file, extending it means editing the
 
 ### Adding Recurring Reminders
 
-TaskFlow does not currently support browser notifications. You could add them using the [Notifications API](https://developer.mozilla.org/en-US/docs/Web/API/Notifications_API) and compare task `frequency` + `frequencyNotes` against the current date/time on each load.
+Tasks Planner does not currently support browser notifications. You could add them using the [Notifications API](https://developer.mozilla.org/en-US/docs/Web/API/Notifications_API) and compare task `frequency` + `frequencyNotes` against the current date/time on each load.
 
 ---
 
